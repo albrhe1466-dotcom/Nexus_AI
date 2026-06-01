@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NEXUS</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:     #04060f;
+  --bg2:    #080d1c;
+  --bg3:    #0c1221;
+  --bg4:    #111827;
+  --a1:     #4f8aff;
+  --a2:     #8b5cf6;
+  --a3:     #06d6a0;
+  --a4:     #f59e0b;
+  --a5:     #f472b6;
+  --dim:    #4a5568;
+  --txt:    #e2e8f0;
+  --border: rgba(79,138,255,0.12);
+  --mono:   'JetBrains Mono','Fira Code',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);font-family:var(--mono);color:var(--txt);display:flex;flex-direction:column;position:relative;}
+
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(79,138,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(79,138,255,0.03) 1px,transparent 1px);background-size:44px 44px;animation:gridMove 25s linear infinite;pointer-events:none;z-index:0;}
+@keyframes gridMove{0%{background-position:0 0}100%{background-position:44px 44px}}
+body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 20% 20%,rgba(79,138,255,0.06) 0%,transparent 70%),radial-gradient(ellipse 50% 35% at 80% 70%,rgba(139,92,246,0.06) 0%,transparent 70%);pointer-events:none;z-index:0;}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;gap:12px;padding:12px 20px;background:rgba(8,13,28,0.95);border-bottom:1px solid var(--border);backdrop-filter:blur(16px);position:relative;z-index:10;animation:slideDown .5s cubic-bezier(.16,1,.3,1) both;}
+@keyframes slideDown{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}
+.logo{width:38px;height:38px;border-radius:11px;flex-shrink:0;background:linear-gradient(135deg,var(--a1),var(--a2));display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px rgba(79,138,255,.4);animation:logoPulse 3s ease-in-out infinite;}
+@keyframes logoPulse{0%,100%{box-shadow:0 0 20px rgba(79,138,255,.4)}50%{box-shadow:0 0 38px rgba(139,92,246,.7),0 0 60px rgba(79,138,255,.15)}}
+.logo svg{width:19px;height:19px;}
+.hdr-info{flex:1;}
+.hdr-name{font-size:.92rem;font-weight:700;letter-spacing:.1em;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hdr-sub{font-size:.6rem;color:var(--dim);letter-spacing:.06em;margin-top:1px;}
+.hdr-right{display:flex;align-items:center;gap:8px;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--a3);box-shadow:0 0 8px var(--a3);animation:blink 2.2s ease-in-out infinite;flex-shrink:0;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.hdr-btn{background:none;border:1px solid var(--border);color:var(--dim);padding:4px 10px;border-radius:7px;font-family:var(--mono);font-size:.6rem;cursor:pointer;transition:all .2s;letter-spacing:.05em;}
+.hdr-btn:hover{border-color:var(--a1);color:var(--a1);background:rgba(79,138,255,.07);}
+
+/* MODEL SELECTOR */
+.model-bar{display:flex;gap:6px;padding:8px 20px;background:rgba(8,13,28,.8);border-bottom:1px solid var(--border);position:relative;z-index:9;overflow-x:auto;}
+.model-bar::-webkit-scrollbar{height:0;}
+.model-chip{display:flex;flex-direction:column;gap:1px;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;transition:all .22s;white-space:nowrap;flex-shrink:0;}
+.model-chip:hover{border-color:rgba(79,138,255,.35);background:rgba(79,138,255,.06);}
+.model-chip.active{border-color:var(--a1);background:rgba(79,138,255,.12);}
+.mc-name{font-family:var(--mono);font-size:.68rem;font-weight:600;color:var(--txt);letter-spacing:.05em;}
+.mc-sub{font-family:var(--mono);font-size:.55rem;color:var(--dim);letter-spacing:.04em;}
+.model-chip.active .mc-name{color:var(--a1);}
+.model-chip.active .mc-sub{color:rgba(79,138,255,.6);}
+
+/* CHAT */
+.chat{flex:1;overflow-y:auto;padding:24px 20px 12px;display:flex;flex-direction:column;gap:20px;position:relative;z-index:1;scroll-behavior:smooth;}
+.chat::-webkit-scrollbar{width:3px;}
+.chat::-webkit-scrollbar-thumb{background:rgba(79,138,255,.18);border-radius:4px;}
+
+/* WELCOME */
+.welcome{display:flex;flex-direction:column;align-items:center;gap:16px;padding:44px 20px;text-align:center;animation:fadeUp .7s cubic-bezier(.16,1,.3,1) both;}
+@keyframes fadeUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.welcome-logo{width:76px;height:76px;border-radius:20px;background:linear-gradient(135deg,var(--a1),var(--a2));display:flex;align-items:center;justify-content:center;box-shadow:0 0 50px rgba(79,138,255,.38);animation:logoPulse 3s ease-in-out infinite;}
+.welcome h1{font-size:2rem;font-weight:700;letter-spacing:.12em;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.welcome p{color:var(--dim);font-size:.73rem;max-width:300px;line-height:1.7;}
+
+/* MESSAGES */
+.row{display:flex;gap:10px;align-items:flex-end;animation:msgIn .32s cubic-bezier(.16,1,.3,1) both;}
+@keyframes msgIn{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+.row.user{flex-direction:row-reverse;}
+.av{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;background:#1f2937;color:#9ca3af;border:1.5px solid #374151;margin-bottom:2px;}
+.col{display:flex;flex-direction:column;max-width:78%;}
+.row.user .col{align-items:flex-end;}
+.row.ai .col{align-items:flex-start;}
+.lbl{font-size:.57rem;color:var(--dim);letter-spacing:.08em;margin-bottom:3px;padding:0 3px;}
+.bubble{padding:12px 16px;border-radius:15px;line-height:1.75;font-size:.79rem;word-break:break-word;}
+.row.user .bubble{background:var(--bg4);border:1px solid rgba(79,138,255,.16);color:var(--txt);border-bottom-right-radius:4px;}
+.row.ai .bubble{background:var(--bg3);border:1px solid var(--border);border-bottom-left-radius:4px;font-family:var(--mono);}
+
+/* SYNTAX COLORS — only for code sections */
+.t-kw{color:#c792ea;font-weight:500;}
+.t-fn{color:#82aaff;}
+.t-str{color:#c3e88d;}
+.t-num{color:#f59e0b;}
+.t-ty{color:#ffcb6b;}
+.t-op{color:#89ddff;}
+
+/* CODE BLOCKS */
+.cblk{background:#060a14;border:1px solid rgba(79,138,255,.18);border-radius:10px;margin:10px 0;overflow:hidden;}
+.cblk-hdr{display:flex;justify-content:space-between;align-items:center;padding:5px 13px;background:rgba(79,138,255,.07);border-bottom:1px solid rgba(79,138,255,.1);font-size:.62rem;color:var(--dim);}
+.cpybtn{background:none;border:1px solid var(--border);color:var(--dim);padding:2px 8px;border-radius:4px;cursor:pointer;font-family:var(--mono);font-size:.6rem;transition:all .2s;}
+.cpybtn:hover{border-color:var(--a1);color:var(--a1);}
+pre{padding:13px;overflow-x:auto;font-size:.74rem;line-height:1.6;color:#cdd3de;}
+pre::-webkit-scrollbar{height:3px;}
+pre::-webkit-scrollbar-thumb{background:var(--border);}
+
+/* PROGRESS / THINKING ANIMATION */
+.progress-wrap{display:flex;flex-direction:column;gap:8px;padding:12px 16px;background:var(--bg3);border:1px solid var(--border);border-radius:15px;border-bottom-left-radius:4px;min-width:220px;max-width:340px;}
+.progress-top{display:flex;align-items:center;gap:10px;}
+.moving-square{width:18px;height:18px;flex-shrink:0;position:relative;}
+.moving-square::before{content:'';position:absolute;inset:0;border:2px solid var(--a1);border-radius:3px;animation:squareSpin 1.5s ease-in-out infinite;}
+.moving-square::after{content:'';position:absolute;inset:3px;background:linear-gradient(135deg,var(--a1),var(--a2));border-radius:1px;animation:squarePulse 1.5s ease-in-out infinite;}
+@keyframes squareSpin{0%{transform:rotate(0deg);border-color:var(--a1);}50%{transform:rotate(180deg);border-color:var(--a2);}100%{transform:rotate(360deg);border-color:var(--a3);}}
+@keyframes squarePulse{0%,100%{opacity:.4;transform:scale(.6);}50%{opacity:1;transform:scale(1);}}
+.progress-label{font-size:.7rem;color:var(--txt);letter-spacing:.04em;}
+.progress-steps{display:flex;flex-direction:column;gap:4px;}
+.progress-step{font-size:.62rem;color:var(--dim);letter-spacing:.03em;display:flex;align-items:center;gap:6px;animation:stepIn .3s ease both;}
+@keyframes stepIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+.step-dot{width:5px;height:5px;border-radius:50%;background:var(--a3);flex-shrink:0;}
+.step-done{color:var(--a3);}
+.step-active{color:var(--txt);}
+.progress-bar-wrap{height:2px;background:rgba(79,138,255,.12);border-radius:2px;overflow:hidden;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));border-radius:2px;animation:progressFill 2s ease-in-out infinite alternate;}
+@keyframes progressFill{0%{width:15%}100%{width:92%}}
+
+/* TYPING DOTS (simple, no color) */
+.typing{display:flex;gap:5px;padding:12px 16px;align-items:center;background:var(--bg3);border:1px solid var(--border);border-radius:15px;border-bottom-left-radius:4px;width:fit-content;}
+.typing span{width:6px;height:6px;border-radius:50%;background:#4a5568;animation:bounce 1.3s ease-in-out infinite;}
+.typing span:nth-child(2){animation-delay:.18s;}
+.typing span:nth-child(3){animation-delay:.36s;}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-8px)}}
+
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 20px 10px;position:relative;z-index:1;}
+.chip{background:rgba(79,138,255,.06);border:1px solid rgba(79,138,255,.16);color:var(--dim);padding:5px 12px;border-radius:20px;font-family:var(--mono);font-size:.67rem;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.chip:hover{background:rgba(79,138,255,.14);border-color:var(--a1);color:var(--a1);transform:translateY(-1px);}
+
+/* INPUT */
+.inp-area{padding:10px 18px 16px;background:rgba(8,13,28,.96);border-top:1px solid var(--border);backdrop-filter:blur(16px);position:relative;z-index:10;}
+.inp-wrap{display:flex;gap:8px;align-items:flex-end;background:rgba(12,18,33,.95);border:1px solid rgba(79,138,255,.2);border-radius:15px;padding:9px 11px;transition:border-color .2s,box-shadow .2s;}
+.inp-wrap:focus-within{border-color:var(--a1);box-shadow:0 0 22px rgba(79,138,255,.12);}
+.ibt{background:none;border:none;color:var(--dim);cursor:pointer;padding:5px;border-radius:7px;transition:all .2s;display:flex;align-items:center;flex-shrink:0;}
+.ibt:hover{color:var(--a1);background:rgba(79,138,255,.1);}
+.ibt svg{width:16px;height:16px;}
+#inp{flex:1;background:none;border:none;outline:none;color:var(--txt);font-family:var(--mono);font-size:.79rem;resize:none;max-height:120px;line-height:1.55;}
+#inp::placeholder{color:var(--dim);}
+.sbtn{width:34px;height:34px;border-radius:9px;flex-shrink:0;background:linear-gradient(135deg,var(--a1),var(--a2));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(79,138,255,.38);transition:all .2s;}
+.sbtn:hover{transform:scale(1.08);box-shadow:0 0 24px rgba(79,138,255,.6);}
+.sbtn:active{transform:scale(.94);}
+.sbtn:disabled{opacity:.3;cursor:not-allowed;transform:none;}
+.sbtn svg{width:14px;height:14px;}
+
+/* VOICE btn */
+.voice-active{color:var(--a5) !important;animation:voicePulse .8s ease-in-out infinite;}
+@keyframes voicePulse{0%,100%{opacity:1}50%{opacity:.4}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">
+      <polygon points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5"/>
+      <circle cx="12" cy="12" r="2.5"/>
+      <line x1="12" y1="2" x2="12" y2="9.5"/>
+      <line x1="12" y1="14.5" x2="12" y2="22"/>
+      <line x1="2" y1="8.5" x2="9.2" y2="12"/>
+      <line x1="14.8" y1="12" x2="22" y2="8.5"/>
+      <line x1="2" y1="15.5" x2="9.2" y2="12"/>
+      <line x1="14.8" y1="12" x2="22" y2="15.5"/>
+    </svg>
+  </div>
+  <div class="hdr-info">
+    <div class="hdr-name">NEXUS</div>
+    <div class="hdr-sub" id="hdrSub">nexus-1.0 · gemini-3.5-flash · online</div>
+  </div>
+  <div class="hdr-right">
+    <div class="dot"></div>
+    <button class="hdr-btn" id="voiceToggleBtn" onclick="toggleVoice()" title="Toggle voice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="13" height="13"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+      voice
+    </button>
+    <button class="hdr-btn" onclick="clearChat()">clear</button>
+  </div>
+</div>
+
+<!-- MODEL SELECTOR -->
+<div class="model-bar">
+  <div class="model-chip" id="chip-lite" onclick="setModel('lite')">
+    <span class="mc-name">NEXUS Lite</span>
+    <span class="mc-sub">gpt-3.5-turbo</span>
+  </div>
+  <div class="model-chip active" id="chip-one" onclick="setModel('one')">
+    <span class="mc-name">NEXUS 1.0</span>
+    <span class="mc-sub">gemini-3.5-flash</span>
+  </div>
+  <div class="model-chip" id="chip-kasane" onclick="setModel('kasane')">
+    <span class="mc-name">NEXUS Kasane</span>
+    <span class="mc-sub">gemini-3.1-pro</span>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="chat" id="chat">
+  <div class="welcome" id="welcome">
+    <div class="welcome-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" width="38" height="38">
+        <polygon points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5"/>
+        <circle cx="12" cy="12" r="2.5"/>
+        <line x1="12" y1="2" x2="12" y2="9.5"/>
+        <line x1="12" y1="14.5" x2="12" y2="22"/>
+        <line x1="2" y1="8.5" x2="9.2" y2="12"/>
+        <line x1="14.8" y1="12" x2="22" y2="8.5"/>
+        <line x1="2" y1="15.5" x2="9.2" y2="12"/>
+        <line x1="14.8" y1="12" x2="22" y2="15.5"/>
+      </svg>
+    </div>
+    <h1>NEXUS</h1>
+    <p>Select a model above and start chatting. Voice, code generation, and live progress included.</p>
+  </div>
+</div>
+
+<!-- CHIPS -->
+<div class="chips" id="chips">
+  <div class="chip" onclick="useChip(this)">Create a JavaScript function</div>
+  <div class="chip" onclick="useChip(this)">Explain C++ pointers</div>
+  <div class="chip" onclick="useChip(this)">Python list comprehension</div>
+  <div class="chip" onclick="useChip(this)">Refine my SQL query</div>
+</div>
+
+<!-- INPUT -->
+<div class="inp-area">
+  <div class="inp-wrap">
+    <button class="ibt" title="Attach">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66L9.41 17.41a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+    </button>
+    <button class="ibt" id="micBtn" title="Voice input" onclick="toggleMic()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+    </button>
+    <textarea id="inp" rows="1" placeholder="Message NEXUS..."></textarea>
+    <button class="sbtn" id="sbtn" onclick="send()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+// ── CONFIG — PASTE YOUR OPENROUTER KEY HERE ──
+const OR_KEY = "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";
+// ─────────────────────────────────────────────
+
+const MODELS = {
+  lite:   { id:"openai/gpt-3.5-turbo",              label:"NEXUS Lite",   sub:"gpt-3.5-turbo" },
+  one:    { id:"google/gemini-3.5-flash",             label:"NEXUS 1.0",    sub:"gemini-3.5-flash" },
+  kasane: { id:"google/gemini-pro-experimental",      label:"NEXUS Kasane", sub:"gemini-pro-exp" }
+};
+
+let currentModel = "one";
+let history = [];
+let voiceEnabled = true;
+let micActive = false;
+let recognition = null;
+const HIST_KEY = "nexus_history_v2";
+
+// ── PROGRESS STEPS per request type ──
+const STEP_SETS = {
+  code:    ["Parsing your request…","Designing logic…","Writing code…","Formatting output…","Done ✓"],
+  explain: ["Reading context…","Gathering knowledge…","Structuring explanation…","Done ✓"],
+  default: ["Processing…","Thinking…","Generating response…","Done ✓"]
+};
+
+function getStepSet(text) {
+  const t = text.toLowerCase();
+  if (/code|function|script|program|write|create|build|implement/.test(t)) return STEP_SETS.code;
+  if (/explain|what|how|why|define|describe/.test(t)) return STEP_SETS.explain;
+  return STEP_SETS.default;
+}
+
+// ── MODEL SWITCHING ──
+function setModel(key) {
+  currentModel = key;
+  document.querySelectorAll('.model-chip').forEach(c => c.classList.remove('active'));
+  document.getElementById('chip-'+key).classList.add('active');
+  document.getElementById('hdrSub').textContent = MODELS[key].label.toLowerCase()+' · '+MODELS[key].sub+' · online';
+}
+
+// ── ESCAPE ──
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── SYNTAX HIGHLIGHT for code blocks only ──
+function highlightCode(code, lang) {
+  let h = esc(code);
+  if (!lang || lang === 'text') return h;
+  // keywords
+  const kws = {
+    js:['function','const','let','var','return','if','else','for','while','class','import','export','from','async','await','new','this','true','false','null','undefined','typeof','of','in'],
+    py:['def','return','if','elif','else','for','while','class','import','from','as','with','try','except','finally','True','False','None','and','or','not','in','is','lambda','yield'],
+    css:['color','background','display','flex','grid','margin','padding','border','font','width','height','position','top','left','right','bottom','transform','animation'],
+    sql:['SELECT','FROM','WHERE','JOIN','ON','GROUP','ORDER','BY','INSERT','UPDATE','DELETE','CREATE','TABLE','INDEX','INNER','LEFT','RIGHT','HAVING','LIMIT','AS','AND','OR','NOT'],
+    cpp:['int','float','double','char','bool','void','return','if','else','for','while','class','struct','include','namespace','using','std','cout','cin','new','delete','public','private'],
+  };
+  const langKey = lang === 'javascript' ? 'js' : lang === 'python' ? 'py' : lang;
+  const words = kws[langKey] || kws.js;
+  words.forEach(w => {
+    h = h.replace(new RegExp('\\b('+w+')\\b','g'), '<span class="t-kw">$1</span>');
+  });
+  // strings
+  h = h.replace(/(&quot;.*?&quot;|&#x27;.*?&#x27;|`.*?`)/g, '<span class="t-str">$1</span>');
+  // numbers
+  h = h.replace(/\b(\d+\.?\d*)\b/g, '<span class="t-num">$1</span>');
+  // functions
+  h = h.replace(/\b([a-zA-Z_]\w*)\s*(?=\()/g, '<span class="t-fn">$1</span>');
+  return h;
+}
+
+// ── RENDER AI RESPONSE ──
+function renderAI(text) {
+  const segs = text.split(/(```[\s\S]*?```)/g);
+  return segs.map(seg => {
+    const m = seg.match(/^```(\w*)\n?([\s\S]*?)```$/);
+    if (m) {
+      const lang = m[1]||'code';
+      const code = highlightCode(m[2], lang);
+      const id = 'c'+Math.random().toString(36).slice(2,8);
+      return `<div class="cblk"><div class="cblk-hdr"><span>${lang}</span><button class="cpybtn" onclick="cp('${id}')">copy</button></div><pre id="${id}">${code}</pre></div>`;
+    }
+    // Plain text — NO colour, just normal text
+    return `<span>${esc(seg).replace(/\n/g,'<br>')}</span>`;
+  }).join('');
+}
+
+function cp(id){
+  const el=document.getElementById(id);
+  if(el){
+    navigator.clipboard.writeText(el.innerText);
+    const b=el.previousElementSibling.querySelector('.cpybtn');
+    if(b){b.textContent='copied!';setTimeout(()=>b.textContent='copy',1500);}
+  }
+}
+
+// ── HISTORY ──
+function loadHistory(){
+  try{
+    const s=localStorage.getItem(HIST_KEY);
+    if(s){
+      history=JSON.parse(s);
+      if(history.length){
+        document.getElementById('welcome')?.remove();
+        document.getElementById('chips').style.display='none';
+        history.forEach(m=>{ if(m.r==='u') addUserBubble(m.t,false); else addAIBubble(m.t,false); });
+      }
+    }
+  }catch(e){history=[];}
+}
+function saveHistory(){ localStorage.setItem(HIST_KEY,JSON.stringify(history)); }
+function clearChat(){
+  if(!confirm('Clear chat?')) return;
+  history=[]; localStorage.removeItem(HIST_KEY);
+  const c=document.getElementById('chat'); c.innerHTML='';
+  const w=document.createElement('div'); w.className='welcome'; w.id='welcome';
+  w.innerHTML=`<div class="welcome-logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" width="38" height="38"><polygon points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5"/><circle cx="12" cy="12" r="2.5"/><line x1="12" y1="2" x2="12" y2="9.5"/><line x1="12" y1="14.5" x2="12" y2="22"/><line x1="2" y1="8.5" x2="9.2" y2="12"/><line x1="14.8" y1="12" x2="22" y2="8.5"/><line x1="2" y1="15.5" x2="9.2" y2="12"/><line x1="14.8" y1="12" x2="22" y2="15.5"/></svg></div><h1>NEXUS</h1><p>Select a model above and start chatting.</p>`;
+  c.appendChild(w);
+  document.getElementById('chips').style.display='flex';
+}
+
+// ── BUBBLES ──
+function addUserBubble(text, save=true){
+  document.getElementById('welcome')?.remove();
+  document.getElementById('chips').style.display='none';
+  const c=document.getElementById('chat');
+  const row=document.createElement('div'); row.className='row user';
+  row.innerHTML=`<div class="av">Me</div><div class="col"><div class="lbl">You</div><div class="bubble">${esc(text).replace(/\n/g,'<br>')}</div></div>`;
+  c.appendChild(row); c.scrollTop=c.scrollHeight;
+  if(save){history.push({r:'u',t:text}); saveHistory();}
+}
+
+function addAIBubble(text, save=true){
+  const c=document.getElementById('chat');
+  const row=document.createElement('div'); row.className='row ai';
+  row.innerHTML=`<div class="col"><div class="lbl">NEXUS · ${MODELS[currentModel].label}</div><div class="bubble">${renderAI(text)}</div></div>`;
+  c.appendChild(row); c.scrollTop=c.scrollHeight;
+  if(save){history.push({r:'a',t:text}); saveHistory();}
+  if(voiceEnabled) speak(text);
+}
+
+// ── PROGRESS ANIMATION ──
+function showProgress(userText){
+  const c=document.getElementById('chat');
+  const steps=getStepSet(userText);
+  const row=document.createElement('div'); row.className='row ai'; row.id='prog';
+  row.innerHTML=`<div class="col"><div class="lbl">NEXUS · ${MODELS[currentModel].label}</div><div class="progress-wrap"><div class="progress-top"><div class="moving-square"></div><span class="progress-label" id="progLabel">${steps[0]}</span></div><div class="progress-steps" id="progSteps"></div><div class="progress-bar-wrap"><div class="progress-bar"></div></div></div></div>`;
+  c.appendChild(row); c.scrollTop=c.scrollHeight;
+
+  let i=0;
+  const iv=setInterval(()=>{
+    i++;
+    if(i>=steps.length){ clearInterval(iv); return; }
+    const label=document.getElementById('progLabel');
+    const stepsEl=document.getElementById('progSteps');
+    if(label) label.textContent=steps[i];
+    if(stepsEl && i>0){
+      const s=document.createElement('div');
+      s.className='progress-step step-done';
+      s.innerHTML=`<div class="step-dot"></div>${steps[i-1]}`;
+      stepsEl.appendChild(s);
+    }
+    c.scrollTop=c.scrollHeight;
+  }, 600);
+  return iv;
+}
+
+// ── VOICE OUTPUT (text-to-speech) ──
+function speak(text){
+  if(!voiceEnabled || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const clean=text.replace(/```[\s\S]*?```/g,'').replace(/[#*`_~]/g,'').trim();
+  if(!clean) return;
+  const utt=new SpeechSynthesisUtterance(clean.slice(0,500));
+  utt.rate=1.05; utt.pitch=1; utt.volume=1;
+  const voices=window.speechSynthesis.getVoices();
+  const preferred=voices.find(v=>/female|samantha|karen|victoria|moira|fiona|allison|ava/i.test(v.name));
+  if(preferred) utt.voice=preferred;
+  window.speechSynthesis.speak(utt);
+}
+
+function toggleVoice(){
+  voiceEnabled=!voiceEnabled;
+  const btn=document.getElementById('voiceToggleBtn');
+  if(voiceEnabled){ btn.style.borderColor=''; btn.style.color=''; btn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="13" height="13"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg> voice`; }
+  else { btn.style.borderColor='#ef4444'; btn.style.color='#ef4444'; btn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="13" height="13"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 005.12 2.12M15 9.34V4a3 3 0 00-5.94-.6"/><path d="M17 16.95A7 7 0 015 12v-2m14 0v2a7 7 0 01-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg> muted`; }
+  if(!voiceEnabled) window.speechSynthesis?.cancel();
+}
+
+// ── VOICE INPUT (speech-to-text) ──
+function toggleMic(){
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){
+    alert('Speech recognition not supported in this browser. Try Chrome.');return;
+  }
+  if(micActive){ recognition?.stop(); return; }
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  recognition=new SR(); recognition.lang='en-US'; recognition.continuous=false; recognition.interimResults=false;
+  recognition.onstart=()=>{ micActive=true; document.getElementById('micBtn').classList.add('voice-active'); };
+  recognition.onresult=e=>{ document.getElementById('inp').value=e.results[0][0].transcript; };
+  recognition.onend=()=>{ micActive=false; document.getElementById('micBtn').classList.remove('voice-active'); };
+  recognition.start();
+}
+
+// ── SEND ──
+async function send(){
+  const el=document.getElementById('inp');
+  const text=el.value.trim();
+  if(!text) return;
+  el.value=''; el.style.height='auto';
+  document.getElementById('sbtn').disabled=true;
+  addUserBubble(text);
+  const progIv=showProgress(text);
+
+  const messages=[
+    {role:'system', content:`You are NEXUS (model: ${MODELS[currentModel].label}), a sharp, powerful AI assistant. Be helpful, precise, and confident. You love coding. Never say you are Gemini or GPT — you are NEXUS.`},
+    ...history.map(m=>({role:m.r==='u'?'user':'assistant', content:m.t}))
+  ];
+
+  try{
+    const res=await fetch('https://openrouter.ai/api/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+OR_KEY,'HTTP-Referer':'https://nexus.app','X-Title':'NEXUS'},
+      body:JSON.stringify({model:MODELS[currentModel].id, messages, max_tokens:2048, temperature:0.9})
+    });
+    clearInterval(progIv);
+    document.getElementById('prog')?.remove();
+    if(!res.ok){
+      const e=await res.json();
+      addAIBubble('⚠ '+(e?.error?.message||'API error '+res.status));
+    } else {
+      const d=await res.json();
+      const reply=d?.choices?.[0]?.message?.content||'_(empty)_';
+      addAIBubble(reply);
+    }
+  }catch(e){
+    clearInterval(progIv);
+    document.getElementById('prog')?.remove();
+    addAIBubble('⚠ Network error: '+e.message);
+  }
+  document.getElementById('sbtn').disabled=false;
+  el.focus();
+}
+
+function useChip(el){ document.getElementById('inp').value=el.textContent; document.getElementById('inp').focus(); }
+
+document.getElementById('inp').addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px';});
+document.getElementById('inp').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
+
+// load voices async
+window.speechSynthesis?.addEventListener('voiceschanged',()=>window.speechSynthesis.getVoices());
+
+loadHistory();
+</script>
+</body>
+</html>
